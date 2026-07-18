@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dijkstra's Algorithm — Interactive Visualizer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="header-text">
+      <h1 data-i18n="title">Dijkstra's Algorithm</h1>
+      <p data-i18n="subtitle">An interactive, step-by-step visualization of how Dijkstra's algorithm finds the shortest path between two points.</p>
+    </div>
+    <div class="lang-switch">
+      <button data-lang="en" class="active">EN</button>
+      <button data-lang="vi">VI</button>
+    </div>
+  </header>
+
+  <div class="card">
+    <div class="section-title" data-i18n="howTitle">How this simulation works</div>
+    <div class="steps">
+      <div class="step"><span class="num">1</span><span data-i18n="step1">Select a drawing mode below, then <b>click a cell</b> to place a <b>wall</b> (blocks the path) or <b>water</b> (higher movement cost). Drag the <b>🚩 / 🏆 / numbered</b> markers to reposition them. Click <b>+ Waypoint</b> to add an intermediate stop.</span></div>
+      <div class="step"><span class="num">2</span><span data-i18n="step2">Press <b>Run</b> to watch the algorithm execute automatically, or <b>Step</b> to advance one step at a time.</span></div>
+      <div class="step"><span class="num">3</span><span data-i18n="step3">Watch the orange cell being examined — it is always the <b>closest unvisited cell</b> to the current starting point.</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="legend">
+      <span><i class="swatch" style="background:var(--start)"></i>🚩 <span data-i18n="legendStart">Start</span></span>
+      <span><i class="swatch" style="background:var(--end)"></i>🏆 <span data-i18n="legendEnd">Finish</span></span>
+      <span><i class="swatch" style="background:var(--waypoint)"></i><span data-i18n="legendWaypoint">Waypoint</span></span>
+      <span><i class="swatch" style="background:var(--wall)"></i><span data-i18n="legendWall">Wall (blocked)</span></span>
+      <span><i class="swatch" style="background:var(--water)"></i><span data-i18n="legendWater">Water (slower)</span></span>
+      <span><i class="swatch" style="background:var(--current)"></i><span data-i18n="legendCurrent">Being examined</span></span>
+      <span><i class="swatch" style="background:var(--visited)"></i><span data-i18n="legendVisited">Visited</span></span>
+      <span><i class="swatch" style="background:var(--path)"></i><span data-i18n="legendPath">Shortest path</span></span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div id="grid"></div>
+  </div>
+
+  <div class="card">
+    <div class="section-title" data-i18n="editMapTitle">Edit the grid</div>
+    <div class="modes">
+      <button data-mode="wall" class="active" data-i18n="modeWall">Wall</button>
+      <button data-mode="water" data-i18n="modeWater">Water</button>
+      <button data-mode="erase" data-i18n="modeErase">Erase</button>
+    </div>
+    <div class="modes" style="margin-top:-6px;">
+      <button id="mazeBtn" data-i18n="mazeBtn">Random maze</button>
+      <button id="clearBtn" data-i18n="clearBtn">Clear grid</button>
+    </div>
+    <div class="modes" style="margin-top:-6px;">
+      <button id="addWpBtn" data-i18n="addWpBtn">+ Waypoint</button>
+      <button id="removeWpBtn" data-i18n="removeWpBtn">− Waypoint</button>
+    </div>
+
+    <div class="pace-row">
+      <span data-i18n="paceSlow">Slow</span>
+      <input type="range" id="pace" min="1" max="3" value="2" step="1">
+      <span data-i18n="paceFast">Fast</span>
+    </div>
+
+    <div class="actions" style="margin-top:12px;">
+      <button class="primary" id="runBtn" data-i18n="runBtn">Run</button>
+      <button id="stepBtn" data-i18n="stepBtn">Step</button>
+      <button id="resetBtn" data-i18n="resetBtn">Reset</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="section-title" data-i18n="activityTitle">What's happening?</div>
+    <div class="explain-box" id="explainBox" data-i18n="readyText">Ready. Press <b>Run</b> or <b>Step</b> to begin.</div>
+
+    <div style="margin-top:14px;">
+      <div class="section-title" style="margin-bottom:8px;" data-i18n="queueTitle">Cells waiting to be examined (closest first)</div>
+      <div class="queue-list" id="queue"><div class="queue-empty" data-i18n="queueEmptyStart">Not started yet</div></div>
+    </div>
+
+    <div class="log" id="log"></div>
+
+    <details style="margin-top:14px;">
+      <summary data-i18n="whySummary">Why does the algorithm do this?</summary>
+      <p data-i18n="why1"><strong>Closest cell first</strong> — like water spreading outward, the lowest point floods first.</p>
+      <p data-i18n="why2"><strong>Update neighbors</strong> — if reaching a neighbor through the current cell is shorter than before, its distance is updated.</p>
+      <p data-i18n="why3"><strong>Why is this always correct?</strong> Because the closest cell is always examined first, the first time the finish is reached, that distance is already the shortest possible one.</p>
+    </details>
+  </div>
+</div>
+
+<script src="js/i18n.js"></script>
+<script src="js/state.js"></script>
+<script src="js/algorithm.js"></script>
+<script src="js/interactions.js"></script>
+<script src="js/playback.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
